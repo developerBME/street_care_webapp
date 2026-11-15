@@ -14,6 +14,8 @@ export const UserProvider = ({ children }) => {
         setUser({
           uid: currentUser.uid,
           email: currentUser.email,
+          displayName: currentUser.displayName,
+          phoneNumber: currentUser.phoneNumber,
         });
       } else {
         setUser(null); // User logged out

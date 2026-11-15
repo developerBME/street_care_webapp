@@ -62,6 +62,7 @@ import PostApprovals1 from "./component/admin_test/PostApprovals.js";
 import PostApprovals2 from "./component/admin_test/PostApprovals/PostApprovals.js";
 import AdminOutreachEvents from "./component/Admin/AdminOutreachEvents.js";
 import InteractionLogForm from "./component/UserProfile/InteractionLogForm.js";
+import LegacyInteractionLogForm from "./component/UserProfile/LegacyInteractionLogForm.js";
 
 const users_collection = collectionMapping.users;
 
@@ -174,6 +175,10 @@ function App() {
               <Route path="/profile" element={<Profile />} />
               <Route
                 path="profile/interactionLogForm"
+                element={<LegacyInteractionLogForm />}
+              />
+              <Route
+                path="profile/interactionlogs"
                 element={<InteractionLogForm />}
               />
               <Route path="/profile/accsetting" element={<AccSetting />} />

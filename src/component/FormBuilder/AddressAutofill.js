@@ -25,7 +25,12 @@ const loadScript = (url, callback) => {
   document.getElementsByTagName("head")[0].appendChild(script);
 };
 
-export default function AddressAutofill({ onAddressChange }) {
+export default function AddressAutofill({
+  onAddressChange,
+  errors = {},
+  onFieldBlur = () => {},
+  requiredFields = [],
+}) {
   const [AddQuery, setAddQuery] = useState("");
   const [AddressLine2, setAddressLine2] = useState("");
   const autoCompleteRef = useRef(null);
@@ -137,6 +142,9 @@ export default function AddressAutofill({ onAddressChange }) {
       <TextInput
         type="full-single-text-input-with-tooltip"
         label="Address 1"
+        requiredLabel={requiredFields.includes("addr1")}
+        error={errors.addr1}
+        onBlur={() => onFieldBlur("addr1")}
         ref={autoCompleteRef}
         onChange={(e) => setAddQuery(e.target.value)}
         value={AddQuery}
@@ -156,6 +164,9 @@ export default function AddressAutofill({ onAddressChange }) {
         <TextInput
           type="full-single-text-input"
           label="City"
+          requiredLabel={requiredFields.includes("city")}
+          error={errors.city}
+          onBlur={() => onFieldBlur("city")}
           onChange={(e) => setCityName(e.target.value)}
           value={cityName}
           placeholder="New York City"
@@ -164,6 +175,9 @@ export default function AddressAutofill({ onAddressChange }) {
         <TextInput
           type="full-single-text-input"
           label="State"
+          requiredLabel={requiredFields.includes("state")}
+          error={errors.state}
+          onBlur={() => onFieldBlur("state")}
           onChange={(e) => setStateName(e.target.value)}
           value={stateName}
           placeholder="New York"
@@ -173,10 +187,13 @@ export default function AddressAutofill({ onAddressChange }) {
       <InlineWrapper>
         <TextInput
           type="full-single-text-input"
-          label="ZipCode"
+          label="Zip Code"
+          requiredLabel={requiredFields.includes("zipcode")}
+          error={errors.zipcode}
+          onBlur={() => onFieldBlur("zipcode")}
           onChange={(e) => setPostcode(e.target.value)}
           value={postcode}
-          placeholder="ZipCode"
+          placeholder="e.g. 10001"
         />
 
         <TextInput

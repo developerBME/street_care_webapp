@@ -7,6 +7,7 @@ const TextInput = forwardRef(
       type,
       label,
       requiredLabel,
+      error,
       tooltipContent,
       onChange = () => {},
       ...props
@@ -14,13 +15,13 @@ const TextInput = forwardRef(
     ref
   ) => {
     const inputPlaceholderClassName =
-      "text-zinc-900 w-full h-full pl-4 rounded-[4px] border-0 text-[14px] font-normal font-roboto leading-normal tracking-wide ring-1 ring-inset ring-gray-300";
+      "text-zinc-900 w-full h-full pl-4 rounded-lg border-0 text-[14px] font-normal font-roboto leading-normal tracking-wide ring-1 ring-inset ring-gray-300";
 
     if (type === "full-single-text-input") {
       return (
         <>
           <div className="self-stretch w-full h-fit flex-col justify-start items-start flex ">
-            <div className="text-zinc-700 text-[14px] font-[500] leading-[20px] tracking-[0%] font-dm-sans mb-[9px]">
+            <div className="text-zinc-700 text-[14px] font-[500] leading-[20px] tracking-[0%] font-dm-sans mb-2">
               {label}
               {requiredLabel ? "*" : ""}
             </div>
@@ -37,6 +38,7 @@ const TextInput = forwardRef(
                 ></input>
               </div>
             </div>
+            {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
           </div>
         </>
       );
@@ -44,7 +46,7 @@ const TextInput = forwardRef(
     if (type === "full-single-text-input-with-tooltip") {
       return (
         <div className="self-stretch w-full h-fit flex-col justify-start items-start flex">
-          <div className="flex items-center gap-2 text-zinc-700 text-[14px] font-[500] leading-[20px] tracking-[0%] font-dm-sans mb-[9px]">
+          <div className="flex items-center gap-2 text-zinc-700 text-[14px] font-[500] leading-[20px] tracking-[0%] font-dm-sans mb-2">
             <span>
               {label}
               {requiredLabel ? "*" : ""}
@@ -71,6 +73,24 @@ const TextInput = forwardRef(
               />
             </div>
           </div>
+          {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+        </div>
+      );
+    }
+    if (type === "textarea") {
+      return (
+        <div className="self-stretch w-full h-fit flex-col justify-start items-start flex">
+          <div className="text-zinc-700 text-[14px] font-[500] leading-[20px] tracking-[0%] font-dm-sans mb-2">
+            {label}
+            {requiredLabel ? "*" : ""}
+          </div>
+          <textarea
+            ref={ref}
+            className={`${inputPlaceholderClassName} min-h-28 py-3 resize-y`}
+            onChange={onChange}
+            {...props}
+          />
+          {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
         </div>
       );
     }

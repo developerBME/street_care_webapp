@@ -27,9 +27,9 @@ const Checkbox = ({
           ></input>
           <label
             htmlFor={`${interaction}-${groupkey}-${name}`}
-            className="inline-flex items-start justify-between w-full h-[140px] p-3 bg-slate-200 border-4 border-gray-200 rounded-[30px] cursor-pointer peer-checked:border-[#5F36D6] peer-checked:text-gray-600 text-neutral-800 text-base font-bold font-bricolage leading-normal ring-1 ring-inset ring-gray-300"
+            className="inline-flex items-start justify-between w-full min-h-24 p-3 bg-slate-100 border-2 border-gray-200 rounded-2xl cursor-pointer peer-checked:border-[#5F36D6] peer-checked:bg-violet-50 peer-checked:text-gray-900 text-neutral-800 text-sm font-semibold font-dm-sans leading-5 ring-1 ring-inset ring-gray-200 transition-colors"
           >
-            <div className="w-full h-full mb-6 text-base font-semibold">
+            <div className="w-full text-sm font-semibold">
               {" "}
               {`${name}`}
             </div>
@@ -54,9 +54,9 @@ const Checkbox = ({
           ></input>
           <label
             htmlFor={`${interaction}-${groupkey}-${name}`}
-            className="inline-flex items-start justify-between w-full h-[140px] p-3 bg-slate-200 border-4 border-gray-200 rounded-[30px] cursor-pointer peer-checked:border-[#5F36D6] peer-checked:text-gray-600 text-neutral-800 text-base font-bold font-bricolage leading-normal ring-1 ring-inset ring-gray-300"
+            className="inline-flex items-start justify-between w-full min-h-24 p-3 bg-slate-100 border-2 border-gray-200 rounded-2xl cursor-pointer peer-checked:border-[#5F36D6] peer-checked:bg-violet-50 peer-checked:text-gray-900 text-neutral-800 text-sm font-semibold font-dm-sans leading-5 ring-1 ring-inset ring-gray-200 transition-colors"
           >
-            <div className="w-full h-full mb-6 text-base font-semibold">
+            <div className="w-full text-sm font-semibold">
               {" "}
               {`${name}`}
             </div>

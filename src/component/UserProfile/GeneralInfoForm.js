@@ -5,7 +5,7 @@ import {
   useImperativeHandle,
   forwardRef,
 } from "react";
-import CheckboxGroup from "../FormBuilder/CheckboxGroup";
+import SupportProvidedTable from "../FormBuilder/SupportProvidedTable";
 import TextInput from "../Inputs/TextInput";
 import InlineWrapper from "../Inputs/InlineWrapper";
 import InputLabel from "../Inputs/InputLabel";
@@ -24,6 +24,7 @@ const GeneralInfoForm = forwardRef(({ onUpdate = () => {} }, ref) => {
   const sxTheme = {
     backgroundColor: "white",
     "& .MuiOutlinedInput-root": {
+      borderRadius: "8px",
       "& .MuiOutlinedInput-notchedOutline": {
         borderColor: "#e5e7eb", // base border
       },
@@ -42,6 +43,7 @@ const GeneralInfoForm = forwardRef(({ onUpdate = () => {} }, ref) => {
   const { user } = useUserContext();
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
   const [generalInfoData, setGeneralInfoData] = useState({
     userId: "",
     firstName: "",
@@ -58,7 +60,8 @@ const GeneralInfoForm = forwardRef(({ onUpdate = () => {} }, ref) => {
     zipcode: "",
     country: "USA",
     listOfSupportsProvided: [],
-    numPeopleHelped: 1,
+    supportDetails: [],
+    numPeopleHelped: 0,
     numPeopleJoined: 0,
     carePackagesDistributed: 0,
     carePackageContents: null,
@@ -101,6 +104,27 @@ const GeneralInfoForm = forwardRef(({ onUpdate = () => {} }, ref) => {
     }));
   };
 
+  const getFieldErrors = (data = generalInfoData) => {
+    const nextErrors = {};
+    if (!data.interactionDate) nextErrors.interactionDate = "Select the outreach date.";
+    if (!startTime) nextErrors.startTime = "Select a start time.";
+    if (!endTime) nextErrors.endTime = "Select an end time.";
+    ["addr1", "city", "state", "zipcode"].forEach((field) => {
+      if (!data[field]?.trim()) {
+        nextErrors[field] = "Complete this location field.";
+      }
+    });
+    return nextErrors;
+  };
+
+  const handleFieldBlur = (field) => {
+    const errors = getFieldErrors();
+    setFieldErrors((current) => ({
+      ...current,
+      [field]: errors[field] || "",
+    }));
+  };
+
   useImperativeHandle(ref, () => {
     return {
       checkIsEmpty() {
@@ -109,12 +133,37 @@ const GeneralInfoForm = forwardRef(({ onUpdate = () => {} }, ref) => {
       getGeneralInfoData() {
         return generalInfoData;
       },
+      validate() {
+        const nextErrors = getFieldErrors();
+        setFieldErrors(nextErrors);
+        return Object.values(nextErrors);
+      },
     };
-  }, [generalInfoData]);
+  }, [generalInfoData, startTime, endTime, getFieldErrors]);
 
   useEffect(() => {
-    if (user?.email) {
-      setGeneralInfoData((prev) => ({ ...prev, email: user.email }));
+    if (!user) return;
+
+    const nameParts = user.displayName?.trim().split(/\s+/) || [];
+    const phoneDigits = user.phoneNumber?.replace(/\D/g, "").slice(-10);
+    const profileDefaults = {};
+
+    if (user.email) profileDefaults.email = user.email;
+    if (nameParts[0]) profileDefaults.firstName = nameParts[0];
+    if (nameParts.length > 1) {
+      profileDefaults.lastName = nameParts.slice(1).join(" ");
+    }
+    if (phoneDigits) profileDefaults.phoneNumber = phoneDigits;
+
+    if (Object.keys(profileDefaults).length > 0) {
+      setGeneralInfoData((prev) => ({
+        ...prev,
+        ...Object.keys(profileDefaults).reduce(
+          (defaults, field) =>
+            prev[field] ? defaults : { ...defaults, [field]: profileDefaults[field] },
+          {},
+        ),
+      }));
     }
     // console.log("userDetails from useUserContext():", user);
   }, [user]);
@@ -124,6 +173,13 @@ const GeneralInfoForm = forwardRef(({ onUpdate = () => {} }, ref) => {
 
   return (
     <>
+      <div className="w-full space-y-4 border-t border-gray-200 pt-6">
+        <h2 className="text-xl font-semibold text-neutral-800 font-bricolage">
+          Outreach details
+        </h2>
+        <p className="mt-1 mb-5 text-sm text-gray-500">
+          Add a few details about the people you supported and when it happened.
+        </p>
       <InlineWrapper>
         <TextInput
           type="full-single-text-input"
@@ -179,7 +235,12 @@ const GeneralInfoForm = forwardRef(({ onUpdate = () => {} }, ref) => {
       </InlineWrapper>
 
       <InlineWrapper>
-        <InputLabel label="Date">
+        <InputLabel
+          label="Date"
+          requiredLabel
+          error={fieldErrors.interactionDate}
+          onBlur={() => handleFieldBlur("interactionDate")}
+        >
           <LocalizationProvider dateAdapter={AdapterDayjs}>
             <DatePicker
               value={generalInfoData.interactionDate}
@@ -209,7 +270,12 @@ const GeneralInfoForm = forwardRef(({ onUpdate = () => {} }, ref) => {
       </InlineWrapper>
 
       <InlineWrapper>
-        <InputLabel label="Start Time">
+        <InputLabel
+          label="Start Time"
+          requiredLabel
+          error={fieldErrors.startTime}
+          onBlur={() => handleFieldBlur("startTime")}
+        >
           <LocalizationProvider dateAdapter={AdapterDayjs}>
             <TimePicker
               label="Select Time"
@@ -250,7 +316,12 @@ const GeneralInfoForm = forwardRef(({ onUpdate = () => {} }, ref) => {
           </LocalizationProvider>
         </InputLabel>
 
-        <InputLabel label="End Time">
+        <InputLabel
+          label="End Time"
+          requiredLabel
+          error={fieldErrors.endTime}
+          onBlur={() => handleFieldBlur("endTime")}
+        >
           <LocalizationProvider dateAdapter={AdapterDayjs}>
             <TimePicker
               label="Select Time"
@@ -291,72 +362,20 @@ const GeneralInfoForm = forwardRef(({ onUpdate = () => {} }, ref) => {
           </LocalizationProvider>
         </InputLabel>
       </InlineWrapper>
-
-      <div className="self-stretch h-fit flex-col justify-center items-start gap-[18px] flex">
-        <InputLabel
-          label="What kind of support did you provide?"
-          className="self-stretch text-neutral-800 text-[16px] md:text-[22px] font-bold font-bricolage leading-7"
-        />
-
-        <CheckboxGroup
-          groupkey={"support-provided"}
-          onUpdate={(array) => {
-            setGeneralInfoData((prev) => ({
-              ...prev,
-              listOfSupportsProvided: array,
-            }));
-          }}
-        />
       </div>
 
-      <TextInput
-        type="full-single-text-input"
-        label="Number of people helped"
-        placeholder="e.g. 1"
-        onChange={(e) => {
-          const value = e.target.value;
-          if (value.length <= 10 && /^\d*$/.test(value)) {
-            setGeneralInfoData((prev) => ({
-              ...prev,
-              numPeopleHelped: Number(value),
-            }));
-          }
-        }}
-        value={generalInfoData.numPeopleHelped}
-      />
-
-      <TextInput
-        type="full-single-text-input"
-        label="Number of care items given out"
-        placeholder="e.g. 1"
-        onChange={(e) => {
-          const value = e.target.value;
-          if (value.length <= 10 && /^\d*$/.test(value)) {
-            setGeneralInfoData((prev) => ({
-              ...prev,
-              carePackagesDistributed: Number(value),
-            }));
-          }
-        }}
-        value={generalInfoData.carePackagesDistributed}
-      />
-
-      <TextInput
-        type="full-single-text-input"
-        label="What items were included?"
-        placeholder="e.g. Blankets, Socks"
-        onChange={(e) => {
-          setGeneralInfoData((prev) => ({
-            ...prev,
-            carePackageContents: e.target.value,
-          }));
-        }}
-        value={
-          generalInfoData.carePackageContents
-            ? generalInfoData.carePackageContents
-            : ""
-        }
-      />
+      <div className="self-stretch h-fit flex flex-col justify-center items-start gap-4 border-t border-gray-200 pt-6 space-y-4">
+        <InputLabel
+          label="Where did this happen?"
+          className="self-stretch text-neutral-800 text-xl font-semibold font-bricolage leading-7"
+        />
+        <AddressAutofill
+          onAddressChange={handleAddressChange}
+          requiredFields={["addr1", "city", "state", "zipcode"]}
+          errors={fieldErrors}
+          onFieldBlur={handleFieldBlur}
+        />
+      </div>
 
       <TextInput
         type="full-single-text-input"
@@ -374,12 +393,36 @@ const GeneralInfoForm = forwardRef(({ onUpdate = () => {} }, ref) => {
         value={generalInfoData.numPeopleJoined}
       />
 
-      <InputLabel
-        label="Location"
-        className="self-stretch text-neutral-800 text-[16px] md:text-[22px] font-bold font-bricolage leading-7"
-      />
+      <div className="self-stretch h-fit flex flex-col justify-center items-start gap-4 border-t border-gray-200 pt-6 space-y-4">
+        <InputLabel
+          label="What support did you provide?"
+          className="self-stretch text-neutral-800 text-xl font-semibold font-bricolage leading-7"
+        />
 
-      <AddressAutofill onAddressChange={handleAddressChange} />
+        <SupportProvidedTable
+          details={generalInfoData.supportDetails}
+          placeholders={{
+            itemsGiven: "Enter quantity",
+            itemsIncluded: "e.g. water, blankets, hygiene kits",
+          }}
+          onUpdate={({
+            details,
+            categories,
+            totalPeopleHelped,
+            totalItemsGiven,
+            itemsIncludedSummary,
+          }) => {
+            setGeneralInfoData((prev) => ({
+              ...prev,
+              listOfSupportsProvided: categories,
+              supportDetails: details,
+              numPeopleHelped: totalPeopleHelped,
+              carePackagesDistributed: totalItemsGiven,
+              carePackageContents: itemsIncludedSummary || null,
+            }));
+          }}
+        />
+      </div>
     </>
   );
 });

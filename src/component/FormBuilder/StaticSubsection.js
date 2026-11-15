@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import CheckboxGroup from "./CheckboxGroup";
+import SupportProvidedTable from "./SupportProvidedTable";
 import TextInput from "../Inputs/TextInput";
 import InlineWrapper from "../Inputs/InlineWrapper";
 import InputLabel from "../Inputs/InputLabel";
@@ -39,7 +39,13 @@ const StaticSubsection = ({ index, interaction, onUpdate, handleRemove }) => {
     locationLandmark: interaction.formData?.locationLandmark || "",
     timestampOfInteraction: interaction.formData?.timestampOfInteraction || "",
     helpProvidedCategory: interaction.formData?.helpProvidedCategory || [],
+    supportDetails: interaction.formData?.supportDetails || [],
+    itemsIncluded: interaction.formData?.itemsIncluded || "",
     furtherHelpCategory: interaction.formData?.furtherHelpCategory || [],
+    furtherHelpDetails: interaction.formData?.furtherHelpDetails || [],
+    needsFurtherHelp: interaction.formData?.needsFurtherHelp ?? false,
+    priority: interaction.formData?.priority || "",
+    requestType: interaction.formData?.requestType || "individual",
     followUpTimestamp: interaction.formData?.followUpTimestamp || "",
     additionalDetails: interaction.formData?.additionalDetails || "",
     isPublic: interaction.formData?.isPublic ?? true,
@@ -74,9 +80,9 @@ const StaticSubsection = ({ index, interaction, onUpdate, handleRemove }) => {
   }, [interactionData]);
 
   return (
-    <>
-      <div className="w-full flex items-center justify-between mb-4 px-4 py-2 bg-gray-50 rounded-md border border-gray-200">
-        <div className="text-neutral-800 text-[16px] md:text-[22px] font-bold font-bricolage leading-7">
+    <div className="w-full rounded-2xl border border-violet-100 bg-white p-4 md:p-6 shadow-sm">
+      <div className="w-full flex items-center justify-between mb-6 pb-4 border-b border-gray-200">
+        <div className="text-neutral-800 text-lg md:text-xl font-semibold font-bricolage leading-7">
           Individual Interaction {index + 1}
         </div>
         {index !== 0 && (
@@ -92,48 +98,33 @@ const StaticSubsection = ({ index, interaction, onUpdate, handleRemove }) => {
         )}
       </div>
 
-      <TextInput
-        type="full-single-text-input"
-        label="First Name"
-        placeholder="John"
-        value={interactionData.firstName}
-        onChange={(e) =>
-          setInteractionData((prev) => ({
-            ...prev,
-            firstName: e.target.value,
-          }))
-        }
-        // required={true}
-      />
-
-      <InlineWrapper>
-        {/* Used to wrap 2 text inputs into a single row */}
+      <div className="space-y-5">
         <TextInput
           type="full-single-text-input"
-          label="Location or Landmark"
-          placeholder="Brooklyn"
-          value={interactionData.locationLandmark}
+          label="First name or identifier"
+          placeholder="Optional"
+          value={interactionData.firstName}
           onChange={(e) =>
             setInteractionData((prev) => ({
               ...prev,
-              locationLandmark: e.target.value,
+              firstName: e.target.value,
             }))
           }
         />
 
-        <InputLabel label="Time">
+        <InputLabel label="Approximate time of interaction">
           <LocalizationProvider dateAdapter={AdapterDayjs}>
             <TimePicker
               label="Select Time"
               value={
                 interactionData.timestampOfInteraction
-                  ? dayjs(interactionData.timestampOfInteraction, "hh:mm A") //Converts dayjs object to string value
+                  ? dayjs(interactionData.timestampOfInteraction, "hh:mm A")
                   : null
               }
               onChange={(newValue) =>
                 setInteractionData((prev) => ({
                   ...prev,
-                  timestampOfInteraction: newValue?.format("hh:mm:A") || "", //This returns only the date from the daysjs obj
+                  timestampOfInteraction: newValue?.format("hh:mm:A") || "",
                 }))
               }
               variant="desktop"
@@ -156,111 +147,224 @@ const StaticSubsection = ({ index, interaction, onUpdate, handleRemove }) => {
             />
           </LocalizationProvider>
         </InputLabel>
-      </InlineWrapper>
 
-      <div className="self-stretch h-fit flex-col justify-center items-start gap-[18px] flex">
         <InputLabel
-          label="What kind of help was provided?"
-          className="self-stretch text-neutral-800 text-[16px] md:text-[22px] font-bold font-bricolage leading-7"
+          label="What support did you provide?"
+          className="self-stretch text-neutral-800 text-base font-semibold font-bricolage leading-7"
         />
 
-        <CheckboxGroup
-          groupkey={"provided"}
-          onUpdate={(array) => {
+        <SupportProvidedTable
+          details={interactionData.supportDetails}
+          idPrefix={`individual-support-${interaction.id}`}
+          showPeopleHelped={false}
+          headers={{
+            category: "Support provided",
+            items: "Items given",
+            included: "Items included",
+          }}
+          placeholders={{
+            itemsGiven: "Enter quantity",
+            itemsIncluded: "e.g. water, blankets, hygiene kits",
+          }}
+          onUpdate={({
+            details,
+            categories,
+            itemsIncludedSummary,
+          }) => {
             setInteractionData((prev) => ({
               ...prev,
-              helpProvidedCategory: array,
+              helpProvidedCategory: categories,
+              supportDetails: details,
+              itemsIncluded: itemsIncludedSummary,
             }));
           }}
-          interaction={interaction.id}
         />
       </div>
 
-      <div className="self-stretch h-fit flex-col justify-center items-start gap-[18px] flex">
-        <InputLabel
-          label="What kind of further help is needed?"
-          className="self-stretch text-neutral-800 text-[16px] md:text-[22px] font-bold font-bricolage leading-7"
-        />
+      <fieldset className="mt-6 border-t border-gray-200 pt-5">
+        <legend className="text-sm font-semibold text-neutral-800">
+          Does this person need further help?
+        </legend>
+        <div className="mt-3 flex gap-5">
+          {[true, false].map((value) => (
+            <label
+              key={String(value)}
+              className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer"
+            >
+              <input
+                type="radio"
+                name={`needs-further-help-${interaction.id}`}
+                value={String(value)}
+                checked={interactionData.needsFurtherHelp === value}
+                onChange={() =>
+                  setInteractionData((prev) => ({
+                    ...prev,
+                    needsFurtherHelp: value,
+                  }))
+                }
+                className="accent-[#5F36D6]"
+              />
+              {value ? "Yes" : "No"}
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
-        <CheckboxGroup
-          groupkey={"need"}
-          onUpdate={(array) => {
-            setInteractionData((prev) => ({
-              ...prev,
-              furtherHelpCategory: array,
-            }));
-          }}
-          interaction={interaction.id}
-        />
-      </div>
-      {/* Inline Wrapper wraps 2 text inputs to render inline next to each other */}
-      <InlineWrapper>
-        <InputLabel label="Follow-up Date">
-          <LocalizationProvider dateAdapter={AdapterDayjs}>
-            <DatePicker
-              value={selectedDate}
-              onChange={(newValue) => {
-                setSelectedDate(newValue);
-                handleDateTimeMerge(newValue, selectedTime);
-              }}
-              minDate={dayjs().startOf("day")}
-              slotProps={{
-                textField: {
-                  required: false,
-                  fullWidth: true,
-                  variant: "outlined",
-                  sx: sxTheme,
-                },
-              }}
-            />
-          </LocalizationProvider>
-        </InputLabel>
+      {interactionData.needsFurtherHelp && (
+        <div className="mt-5 rounded-xl border border-violet-200 bg-violet-50/40 p-4 md:p-5 space-y-5">
+          <div>
+            <h3 className="text-base font-semibold text-neutral-800">
+              Help request details
+            </h3>
+            <p className="mt-1 text-xs font-medium text-gray-700">
+              Support needed*
+            </p>
+            <p className="mt-1 text-xs text-gray-500">
+              Select the support categories that best describe this request.
+            </p>
+          </div>
 
-        <InputLabel label="Follow-up Time">
-          <LocalizationProvider dateAdapter={AdapterDayjs}>
-            <TimePicker
-              label="Select Time"
-              value={selectedTime}
-              onChange={(newValue) => {
-                setSelectedTime(newValue);
-                handleDateTimeMerge(selectedDate, newValue);
-              }}
-              variant="desktop"
-              views={["hours", "minutes"]}
-              minTime={dayjs().hour(9).minute(0)} // ⏰ Earliest selectable time: 9:00 AM
-              maxTime={dayjs().hour(19).minute(0)} // ⏰ Latest selectable time: 7:00 PM
-              viewRenderers={{
-                hours: renderTimeViewClock,
-                minutes: renderTimeViewClock,
-                seconds: renderTimeViewClock,
-              }}
-              slotProps={{
-                textField: {
-                  fullWidth: true,
-                  required: false,
-                  placeholder: "hh:mm",
-                  label: "",
-                  InputLabelProps: { shrink: false },
-                  sx: sxTheme,
-                },
-              }}
-            />
-          </LocalizationProvider>
-        </InputLabel>
-      </InlineWrapper>
+          <SupportProvidedTable
+            details={interactionData.furtherHelpDetails}
+            idPrefix={`individual-help-${interaction.id}`}
+            showPeopleHelped={false}
+            headers={{
+              category: "Support needed",
+              items: "Items needed",
+              included: "Items requested",
+            }}
+            placeholders={{
+              itemsGiven: "Enter quantity needed",
+              itemsIncluded: "e.g. tent, groceries, housing referral",
+            }}
+            onUpdate={({ details, categories }) => {
+              setInteractionData((prev) => ({
+                ...prev,
+                furtherHelpCategory: categories,
+                furtherHelpDetails: details,
+              }));
+            }}
+          />
 
-      <TextInput
-        type="full-single-text-input"
-        label="Any Additional Details"
-        placeholder="eg.notes about interaction"
-        onChange={(e) =>
-          setInteractionData((prev) => ({
-            ...prev,
-            additionalDetails: e.target.value,
-          }))
-        }
-      />
-    </>
+          <div>
+            <InputLabel label="Priority" requiredLabel />
+            <div className="flex flex-wrap gap-3">
+              {[
+                ["low", "Low"],
+                ["high", "High"],
+                ["urgent", "Urgent"],
+              ].map(([value, label]) => (
+                <label
+                  key={value}
+                  className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-3 text-sm ${
+                    interactionData.priority === value
+                      ? "border-violet-500 bg-violet-50 text-violet-900"
+                      : "border-gray-200 text-gray-700"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name={`individual-priority-${interaction.id}`}
+                    value={value}
+                    checked={interactionData.priority === value}
+                    onChange={() =>
+                      setInteractionData((prev) => ({
+                        ...prev,
+                        priority: value,
+                      }))
+                    }
+                    className="accent-[#5F36D6]"
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <TextInput
+            type="full-single-text-input"
+            label="Landmark (optional)"
+            placeholder="Near the library entrance"
+            value={interactionData.locationLandmark}
+            onChange={(e) =>
+              setInteractionData((prev) => ({
+                ...prev,
+                locationLandmark: e.target.value,
+              }))
+            }
+          />
+
+          <TextInput
+            type="textarea"
+            label="Additional details (optional)"
+            placeholder="Any observations, concerns, or relevant details..."
+            maxLength={300}
+            value={interactionData.additionalDetails}
+            onChange={(e) =>
+              setInteractionData((prev) => ({
+                ...prev,
+                additionalDetails: e.target.value,
+              }))
+            }
+          />
+
+          <InlineWrapper>
+            <InputLabel label="Follow up by (optional)">
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <DatePicker
+                  value={selectedDate}
+                  onChange={(newValue) => {
+                    setSelectedDate(newValue);
+                    handleDateTimeMerge(newValue, selectedTime);
+                  }}
+                  minDate={dayjs().startOf("day")}
+                  slotProps={{
+                    textField: {
+                      required: false,
+                      fullWidth: true,
+                      variant: "outlined",
+                      sx: sxTheme,
+                    },
+                  }}
+                />
+              </LocalizationProvider>
+            </InputLabel>
+
+            <InputLabel label="Time (optional)">
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <TimePicker
+                  label="Select Time"
+                  value={selectedTime}
+                  onChange={(newValue) => {
+                    setSelectedTime(newValue);
+                    handleDateTimeMerge(selectedDate, newValue);
+                  }}
+                  variant="desktop"
+                  views={["hours", "minutes"]}
+                  minTime={dayjs().hour(9).minute(0)}
+                  maxTime={dayjs().hour(19).minute(0)}
+                  viewRenderers={{
+                    hours: renderTimeViewClock,
+                    minutes: renderTimeViewClock,
+                    seconds: renderTimeViewClock,
+                  }}
+                  slotProps={{
+                    textField: {
+                      fullWidth: true,
+                      required: false,
+                      placeholder: "hh:mm",
+                      label: "",
+                      InputLabelProps: { shrink: false },
+                      sx: sxTheme,
+                    },
+                  }}
+                />
+              </LocalizationProvider>
+            </InputLabel>
+          </InlineWrapper>
+        </div>
+      )}
+    </div>
   );
 };
 

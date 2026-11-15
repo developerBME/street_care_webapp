@@ -1,4 +1,4 @@
-import { useState, useEffect, useImperativeHandle, forwardRef } from "react";
+import { useState, useImperativeHandle, forwardRef } from "react";
 import { Info } from "lucide-react";
 import CustomButton from "../Buttons/CustomButton";
 import StaticSubsection from "./StaticSubsection";
@@ -29,6 +29,18 @@ const DynamicSubSection = forwardRef(({ onUpdate = () => {} }, ref) => {
     );
   };
 
+  const hasInteractionData = (formData = {}) =>
+    Boolean(
+      formData.firstName ||
+        formData.locationLandmark ||
+        formData.helpProvidedCategory?.length ||
+        formData.supportDetails?.length ||
+        formData.furtherHelpCategory?.length ||
+        formData.furtherHelpDetails?.length ||
+        formData.additionalDetails ||
+        formData.timestampOfInteraction,
+    );
+
   const handleRemove = (id) => {
     setInteractions((prev) =>
       prev.filter((interaction) => interaction.id !== id),
@@ -39,12 +51,34 @@ const DynamicSubSection = forwardRef(({ onUpdate = () => {} }, ref) => {
     ref,
     () => ({
       checkIsEmpty() {
-        return interactions.some((interaction) =>
+        return interactions.every((interaction) =>
           areObjectsEqual(interaction.formData, obj2),
         );
       },
       getHelpRequestData() {
-        return interactions.map((interaction) => interaction.formData);
+        return interactions
+          .filter(
+            (interaction) => hasInteractionData(interaction.formData),
+          )
+          .map((interaction) => ({
+            ...interaction.formData,
+            requestType: "individual",
+          }));
+      },
+      validate() {
+        return interactions
+          .filter((interaction) => hasInteractionData(interaction.formData))
+          .flatMap((interaction, index) => {
+            if (!interaction.formData.needsFurtherHelp) return [];
+            const errors = [];
+            if (!interaction.formData.furtherHelpCategory?.length) {
+              errors.push(`Individual interaction ${index + 1}: select support needed.`);
+            }
+            if (!interaction.formData.priority) {
+              errors.push(`Individual interaction ${index + 1}: select a priority.`);
+            }
+            return errors;
+          });
       },
     }),
     [interactions],

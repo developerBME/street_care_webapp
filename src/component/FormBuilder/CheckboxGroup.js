@@ -57,7 +57,7 @@ const CheckboxGroup = ({
   return (
     <>
       {/* Grid Start */}
-      <div className="self-stretch w-full h-fit grid md:grid-cols-4 grid-cols-2 gap-2 ">
+      <div className="self-stretch w-full h-fit grid lg:grid-cols-4 sm:grid-cols-2 grid-cols-1 gap-3">
         {options.map((option, index) => {
           return (
             <Checkbox
