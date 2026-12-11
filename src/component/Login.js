@@ -141,11 +141,11 @@ function Login() {
             setError(
               <div className="flex flex-col">
                 <div className="flex items-center">
-                  <img src={errorImg} className="w-3 h-3 mr-2" />
+                  <img src={errorImg} className="w-3 h-3 mr-2" alt="" />
                   <div>User not found.</div>
                 </div>
                 <div className="flex items-center">
-                  <img src={errorImg} className="w-3 h-3 mr-2" />
+                  <img src={errorImg} className="w-3 h-3 mr-2" alt="" />
 
                   <div>Please check your email address and password.</div>
                 </div>
@@ -247,6 +247,10 @@ function Login() {
                           type="email"
                           id="email"
                           placeholder="Enter your email"
+                          aria-invalid={!!errormsg.EmailError}
+                          aria-describedby={
+                            errormsg.EmailError ? "login-email-error" : undefined
+                          }
                           className={`text-zinc-700 w-full h-full px-4 rounded-md border-0 text-[15px] font-normal font-inter leading-snug tracking-wide ring-1 ring-inset ${
                             errormsg.EmailError !== ""
                               ? "ring-red-500"
@@ -259,8 +263,12 @@ function Login() {
                     </div>
                     {errormsg.EmailError && (
                       <div className="inline-flex items-center gap-1.5">
-                        <img src={errorImg} className="w-3 h-3" />
-                        <div className="text-red-700 font-dmsans">
+                        <img src={errorImg} className="w-3 h-3" alt="" />
+                        <div
+                          id="login-email-error"
+                          role="alert"
+                          className="text-red-700 font-dmsans"
+                        >
                           {errormsg.EmailError}
                         </div>
                       </div>
@@ -296,6 +304,10 @@ function Login() {
                         type={showPassword ? "text" : "password"}
                         id="password"
                         placeholder="Enter your password"
+                        aria-invalid={!!errormsg.PassError}
+                        aria-describedby={
+                          errormsg.PassError ? "login-password-error" : undefined
+                        }
                         className={`text-zinc-700 w-full h-10 px-4 text-[15px] rounded-md border-0 font-normal font-inter leading-snug tracking-wide outline-none ring-1 ring-inset ${
                           errormsg.PassError !== ""
                             ? "ring-red-500"
@@ -314,15 +326,23 @@ function Login() {
 
                     {errormsg.PassError && (
                       <div className="inline-flex items-center gap-1.5">
-                        <img src={errorImg} className="w-3 h-3" />
-                        <div className="text-red-700 font-dmsans">
+                        <img src={errorImg} className="w-3 h-3" alt="" />
+                        <div
+                          id="login-password-error"
+                          role="alert"
+                          className="text-red-700 font-dmsans"
+                        >
                           {errormsg.PassError}
                         </div>
                       </div>
                     )}
                   </div>
                   {error && (
-                    <div className="text-red-700 text-base font-normal font-open-sans leading-normal my-2">
+                     <div
+                       id="login-auth-error"
+                       role="alert"
+                       className="text-red-700 text-base font-normal font-open-sans leading-normal my-2"
+                     >
                       {error}
                       {console.log(error)}
                     </div>
@@ -339,8 +359,12 @@ function Login() {
                   {
                     errormsg.BannedUserError && (
                       <div className="inline-flex items-center gap-1.5">
-                        <img src={errorImg} className="w-3 h-3" />
-                        <div className="text-red-700 font-dmsans">
+                        <img src={errorImg} className="w-3 h-3" alt="" />
+                        <div
+                           id="login-banned-user-error"
+                           role="alert"
+                           className="text-red-700 font-dmsans"
+                        >
                           {errormsg.BannedUserError}
                         </div>
                       </div>
