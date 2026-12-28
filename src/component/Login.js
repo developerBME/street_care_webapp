@@ -91,11 +91,12 @@ function Login() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const normalizedEmail = email.trim();
 
-    if (!email || !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,4}$/i.test(email)) {
+    if (!normalizedEmail || !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,4}$/i.test(normalizedEmail)) {
       updateErrorState("EmailError", "Email is required!");
       return;
-    } else if (email) {
+    } else {
       updateErrorState("EmailError", "");
     }
     if (!password) {
@@ -108,13 +109,13 @@ function Login() {
     try {
       const userQuery = query(
         collection(db, bannedUser_collection),
-        where("email", "==", email)
+        where("email", "==", normalizedEmail)
       );
       const querySnapshot = await getDocs(userQuery);
       if (!querySnapshot.empty) {
         querySnapshot.forEach((doc) => {
           const userData = doc.data();
-          if(userData.email == email){
+          if(userData.email === normalizedEmail){
             console.log(userData.email);
             updateErrorState("BannedUserError", "User Profile is Banned! Please Contact Admin");
           }
@@ -128,12 +129,12 @@ function Login() {
         : browserSessionPersistence;
         setPersistence(auth, persistenceType)
         .then(async () => {
-          await signInWithEmailAndPassword(auth, email, password);
+          await signInWithEmailAndPassword(auth, normalizedEmail, password);
           setLoginSuccess("Successfully logged in!");
           setError(""); // Clearing out any existing error messages
           // navigate(-1, { preventScrollReset: true });
           navigate("/profile");
-          logEvent("STREET_CARE_INFO_AUTH", `${email} has logged in`);
+          logEvent("STREET_CARE_INFO_AUTH", `${normalizedEmail} has logged in`);
         })
         .catch((error) => {
           // setError(error.message);
